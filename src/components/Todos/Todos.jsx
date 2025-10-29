@@ -9,11 +9,13 @@ const Todos = () => {
     const [loading, setLoading] = useState(false)
     const { theme, toggleTheme } = useContext(ThemeContext)
 
+    const API_BASE = 'http://localhost:3000'
+
     // Fetch all todos
     async function getTodos() {
         setLoading(true)
         try {
-            const response = await fetch('http://localhost:3000/todos')
+            const response = await fetch(`${API_BASE}/todos`)
             if (!response.ok) throw new Error('Failed to fetch')
             const data = await response.json()
             setTodos(Array.isArray(data) ? data : [])
@@ -37,7 +39,7 @@ const Todos = () => {
                 task: inputValue.trim(), 
                 completed: false 
             }
-            const response = await fetch('http://localhost:3000/todos', {
+            const response = await fetch(`${API_BASE}/todos`, {
                 method: 'POST',
                 body: JSON.stringify(newTodo),
                 headers: { 'Content-Type': 'application/json' }
@@ -59,13 +61,13 @@ const Todos = () => {
         if (!window.confirm('Delete this task?')) return
         
         try {
-            const response = await fetch(`http://localhost:3000/todos/${id}`, {
+            const response = await fetch(`${API_BASE}/todos/${id}`, {
                 method: 'DELETE'
             })
             
             if (!response.ok) throw new Error('Failed to delete')
             
-            setTodos(prev => prev.filter(todo => todo._id !== id))
+            setTodos(prev => prev.filter(todo => String(todo._id) !== String(id)))
         } catch (error) {
             console.error('Error deleting todo:', error)
             alert('Failed to delete task')
@@ -77,7 +79,7 @@ const Todos = () => {
         if (!window.confirm('Are you sure you want to delete ALL tasks? This cannot be undone!')) return
         
         try {
-            const response = await fetch('http://localhost:3000/todos', {
+            const response = await fetch(`${API_BASE}/todos`, {
                 method: 'DELETE'
             })
             
@@ -98,7 +100,7 @@ const Todos = () => {
         }
         
         try {
-            const response = await fetch(`http://localhost:3000/todos/${id}`, {
+            const response = await fetch(`${API_BASE}/todos/${id}`, {
                 method: 'PUT',
                 body: JSON.stringify({ task: editValue.trim() }),
                 headers: { 'Content-Type': 'application/json' }
@@ -107,7 +109,7 @@ const Todos = () => {
             if (!response.ok) throw new Error('Failed to update')
             
             const data = await response.json()
-            setTodos(prev => prev.map(todo => todo._id === id ? data : todo))
+            setTodos(prev => prev.map(todo => String(todo._id) === String(id) ? data : todo))
             setEditingId(null)
             setEditValue('')
         } catch (error) {
@@ -119,7 +121,7 @@ const Todos = () => {
     // Toggle completion
     async function toggleComplete(id, completed) {
         try {
-            const response = await fetch(`http://localhost:3000/todos/${id}`, {
+            const response = await fetch(`${API_BASE}/todos/${id}`, {
                 method: 'PUT',
                 body: JSON.stringify({ completed: !completed }),
                 headers: { 'Content-Type': 'application/json' }
@@ -128,7 +130,7 @@ const Todos = () => {
             if (!response.ok) throw new Error('Failed to update')
             
             const data = await response.json()
-            setTodos(prev => prev.map(todo => todo._id === id ? data : todo))
+            setTodos(prev => prev.map(todo => String(todo._id) === String(id) ? data : todo))
         } catch (error) {
             console.error('Error toggling completion:', error)
         }
